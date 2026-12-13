@@ -1,0 +1,238 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Button } from '../components/button';
+import { ScreenScroll } from '../components/screen';
+import { colorName } from '../../lib/stylist';
+import { type Theme } from '../../lib/theme';
+import { useAppTheme } from '../../lib/use-app-theme';
+import { CATEGORY_EMOJI, CATEGORY_LABELS } from '../../lib/types';
+import type { ClothingView } from '../../lib/wardrobe';
+import { loadWardrobe, removeClothing } from '../../lib/wardrobe';
+
+export default function WardrobeScreen() {
+  const t = useAppTheme();
+  const [items, setItems] = useState<ClothingView[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const styles = makeStyles(t);
+
+  const refresh = useCallback(async () => {
+    try {
+      setError(null);
+      setItems(await loadWardrobe());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load your wardrobe.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Reloading on focus is what makes a garment added on the next screen show up
+  // when the user navigates back.
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
+
+  async function confirmDelete(item: ClothingView) {
+    Alert.alert('Remove item?', `${item.name} will be deleted from your wardrobe.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await removeClothing(item);
+            setItems((prev) => prev.filter((i) => i.id !== item.id));
+          } catch (e) {
+            Alert.alert('Could not delete', e instanceof Error ? e.message : 'Please try again.');
+          }
+        },
+      },
+    ]);
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={useAppTheme().ink} />
+      </View>
+    );
+  }
+
+  return (
+    <ScreenScroll
+      refreshControl={
+        <RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={useAppTheme().ink} />
+      }
+    >
+      <View style={styles.header}>
+        <Text style={styles.title}>My Wardrobe 👕</Text>
+        <Text style={styles.subtitle}>
+          {items.length === 0
+            ? 'Everything you own, in one place.'
+            : `${items.length} item${items.length === 1 ? '' : 's'} saved`}
+        </Text>
+      </View>
+
+      {error ? (
+        <View style={[styles.panel, { backgroundColor: t.dangerSurface }]}>
+          <Text style={{ color: t.danger, fontWeight: '700' }}>Couldn't load</Text>
+          <Text style={{ color: t.danger, marginTop: 6 }}>{error}</Text>
+          <Button label="Try again" variant="outline" onPress={() => void refresh()} style={{ marginTop: 14 }} />
+        </View>
+      ) : items.length === 0 ? (
+        <View style={styles.panel}>
+          <Text style={styles.emptyIcon}>👗</Text>
+          <Text style={styles.emptyTitle}>Your wardrobe is empty</Text>
+          <Text style={styles.emptyText}>
+            Add your clothes and we'll create outfits for you.
+          </Text>
+          <Button
+            label="+ Add Clothes"
+            onPress={() => router.push('/add-clothes')}
+            style={{ marginTop: 22 }}
+          />
+        </View>
+      ) : (
+        <View style={styles.grid}>
+          {items.map((item) => (
+            <Pressable
+              key={item.id}
+              onLongPress={() => void confirmDelete(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.name}, ${CATEGORY_LABELS[item.category]}`}
+              accessibilityHint="Long press to delete"
+              style={styles.slot}
+            >
+              {({ pressed }) => (
+                <View style={[styles.card, pressed && { opacity: 0.8 }]}>
+                  <View style={styles.thumb}>
+                    {item.imageUrl ? (
+                      <Image source={{ uri: item.imageUrl }} style={styles.thumbImage} />
+                    ) : (
+                      <Text style={styles.thumbEmoji}>{CATEGORY_EMOJI[item.category]}</Text>
+                    )}
+                    <View style={[styles.swatch, { backgroundColor: item.color }]} />
+                    <Pressable
+                      onPress={() => router.push({ pathname: '/edit-clothes', params: { id: item.id } })}
+                      style={styles.editHit}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${item.name}`}
+                      accessibilityHint="Opens the editor"
+                    >
+                      <Text style={styles.editText}>✏️</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => router.push({ pathname: '/chat', params: { item: item.id } })}
+                      style={styles.editHitAlt}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Style ${item.name} with the AI stylist`}
+                      accessibilityHint="Opens the AI stylist with this item"
+                    >
+                      <Text style={styles.editText}>🤖</Text>
+                    </Pressable>
+                  </View>
+                  <Text style={styles.itemName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.itemMeta} numberOfLines={1}>
+                    {colorName(item.color)}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      {items.length > 0 ? (
+        <Button
+          label="+ Add Clothes"
+          onPress={() => router.push('/add-clothes')}
+          style={{ marginTop: 20 }}
+        />
+      ) : null}
+
+      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />
+    </ScreenScroll>
+  );
+}
+
+function makeStyles(t: Theme) {
+  return StyleSheet.create({
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg },
+    header: { paddingTop: 24, paddingBottom: 22 },
+    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
+    panel: { backgroundColor: t.surface, borderRadius: 24, padding: 30, alignItems: 'center' },
+    emptyIcon: { fontSize: 52, marginBottom: 14 },
+    emptyTitle: { fontSize: 21, fontWeight: '700', color: t.ink },
+    emptyText: { textAlign: 'center', color: t.inkSoft, marginTop: 10, lineHeight: 21 },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
+    slot: { width: '50%', paddingHorizontal: 6, marginBottom: 12 },
+    card: {
+      backgroundColor: t.surface,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: t.border,
+      padding: 10,
+    },
+    thumb: {
+      height: 150,
+      borderRadius: 14,
+      backgroundColor: t.surfaceAlt,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    },
+    thumbImage: { width: '100%', height: '100%' },
+    thumbEmoji: { fontSize: 44 },
+    swatch: {
+      position: 'absolute',
+      right: 8,
+      bottom: 8,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      borderWidth: 2,
+      borderColor: '#FFFFFF',
+    },
+    editHit: {
+      position: 'absolute',
+      top: 6,
+      right: 6,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: '#FFFFFF',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    editHitAlt: {
+      position: 'absolute',
+      top: 6,
+      left: 6,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: '#FFFFFF',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    editText: { fontSize: 16 },
+    itemName: { fontSize: 15, fontWeight: '700', color: t.ink, marginTop: 10 },
+    itemMeta: { fontSize: 13, color: t.inkSoft, marginTop: 2 },
+  });
+}

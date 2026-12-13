@@ -1,18 +1,67 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from '../../lib/auth';
+import { useAppTheme } from '../../lib/use-app-theme';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
+    </SafeAreaProvider>
+  );
+}
+
+/**
+ * Keeps unauthenticated visitors on /login. Rendering this as a redirect rather
+ * than an early `return` matters: returning early would unmount the navigator
+ * and lose the current route once the session resolves.
+ */
+function Gate() {
+  const { session, loading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  const onLoginRoute = segments[0] === 'login';
+
+  useEffect(() => {
+    if (loading) return;
+    if (!session && !onLoginRoute) router.replace('/login');
+    if (session && onLoginRoute) router.replace('/');
+  }, [loading, session, onLoginRoute, router]);
+
+  return (
+    <>
+      {loading ? <Booting /> : null}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: useAppTheme().bg },
+        }}
+      />
+    </>
+  );
+}
+
+function Booting() {
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: useAppTheme().bg,
+        zIndex: 10,
+      }}
+    >
+      <ActivityIndicator size="large" color={useAppTheme().ink} />
+    </View>
   );
 }
