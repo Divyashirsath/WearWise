@@ -2,7 +2,6 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   RefreshControl,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { colorName } from '../../lib/stylist';
 import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
@@ -46,7 +46,7 @@ export default function WardrobeScreen() {
   );
 
   async function confirmDelete(item: ClothingView) {
-    Alert.alert('Remove item?', `${item.name} will be deleted from your wardrobe.`, [
+    showAlert('Remove item?', `${item.name} will be deleted from your wardrobe.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -56,7 +56,7 @@ export default function WardrobeScreen() {
             await removeClothing(item);
             setItems((prev) => prev.filter((i) => i.id !== item.id));
           } catch (e) {
-            Alert.alert('Could not delete', e instanceof Error ? e.message : 'Please try again.');
+            showAlert('Could not delete', e instanceof Error ? e.message : 'Please try again.');
           }
         },
       },

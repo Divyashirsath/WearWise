@@ -2,7 +2,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -13,6 +12,7 @@ import {
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { Screen } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { describeGuess, detectGarment, inferGarment } from '../../lib/garment-intel';
 import { haptics } from '../../lib/haptics';
@@ -82,7 +82,7 @@ export default function AddClothesScreen() {
   async function takePhoto() {
     const { granted } = await ImagePicker.requestCameraPermissionsAsync();
     if (!granted) {
-      Alert.alert('Camera permission', 'Allow camera access in your phone settings to take a photo.');
+      showAlert('Camera permission', 'Allow camera access in your phone settings to take a photo.');
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -99,7 +99,7 @@ export default function AddClothesScreen() {
   async function chooseImage() {
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!granted) {
-      Alert.alert('Photo permission', 'Allow photo access in your phone settings to pick an image.');
+      showAlert('Photo permission', 'Allow photo access in your phone settings to pick an image.');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -140,7 +140,7 @@ export default function AddClothesScreen() {
     const trimmed = name.trim();
     if (!trimmed) {
       haptics.warn();
-      Alert.alert('Name your item', 'Give this garment a name so the stylist can pick it.');
+      showAlert('Name your item', 'Give this garment a name so the stylist can pick it.');
       return;
     }
 
@@ -174,7 +174,7 @@ export default function AddClothesScreen() {
       haptics.success();
 
       if (photoProblem) {
-        Alert.alert('Saved without the photo', `${photoProblem}\n\nThe item is in your wardrobe.`, [
+        showAlert('Saved without the photo', `${photoProblem}\n\nThe item is in your wardrobe.`, [
           { text: 'OK', onPress: () => router.back() },
         ]);
         return;
@@ -187,7 +187,7 @@ export default function AddClothesScreen() {
       if (imagePath) await discardClothingImage(imagePath).catch(() => {});
 
       haptics.warn();
-      Alert.alert('Could not save', e instanceof Error ? e.message : 'Please try again.');
+      showAlert('Could not save', e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setSaving(false);
     }

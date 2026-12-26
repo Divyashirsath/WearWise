@@ -32,7 +32,11 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "verify": "tsc -p tsconfig.verify.json && node .verify-out/scripts/verify-stylist.js"
+    "verify": "tsc -p tsconfig.verify.json && node .verify-out/scripts/verify-stylist.js",
+    "typecheck": "tsc --noEmit",
+    "test:db": "bash tests/db/run.sh",
+    "build:e2e": "EXPO_PUBLIC_SUPABASE_URL=https://mock.supabase.co EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_mock expo export --platform web --clear",
+    "test:e2e": "python3 tests/e2e/web.py"
   },
   "private": true
 }

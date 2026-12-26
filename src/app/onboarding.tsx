@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, savePreferences, type UserPreferences } from '../../lib/preferences';
 import { COLOR_SWATCHES, type Theme } from '../../lib/theme';
@@ -56,7 +57,7 @@ export default function OnboardingScreen() {
       });
       router.replace('/');
     } catch (e) {
-      Alert.alert('Could not save', e instanceof Error ? e.message : 'Please try again.');
+      showAlert('Could not save', e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
     }

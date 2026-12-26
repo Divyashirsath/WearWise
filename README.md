@@ -35,15 +35,24 @@ data is protected by row level security, not by the key being hidden.
 
 ### 3. Database
 
-Open the **Supabase SQL Editor**, paste the contents of
-[`supabase/schema.sql`](supabase/schema.sql) and run it. It creates:
+In the **Supabase SQL Editor**:
 
-- `clothes` — your garments (name, category, colour, occasions, photo)
-- `outfits` — what you wore, used to avoid repeating combinations
-- the private `wardrobe` storage bucket
-- row level security policies on every table and object
+1. On an existing project, run [`supabase/audit.sql`](supabase/audit.sql) (read-only) first and back up your data.
+2. Run [`supabase/schema.sql`](supabase/schema.sql). It only creates what is missing and never drops tables.
+3. Run each file in [`supabase/migrations/`](supabase/migrations) in name order.
 
-The file is idempotent, so re-running it is safe.
+To undo a migration, run its file in [`supabase/rollback/`](supabase/rollback).
+
+### Checks
+
+```bash
+npm run typecheck
+npm run verify
+npm run test:db                      # needs PostgreSQL server binaries
+npm run build:e2e && npm run test:e2e   # needs: pip install playwright && playwright install chromium
+```
+
+`build:e2e` leaves a mock-configured build in `dist/`. Rebuild before deploying.
 
 ### 4. Run
 

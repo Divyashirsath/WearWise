@@ -1,0 +1,146 @@
+"""Browser tests for the web build, with Supabase mocked. No real project is contacted.
+
+Build first:  npm run build:e2e
+Run:          python3 tests/e2e/web.py [dist-dir]   (needs: pip install playwright)
+"""
+import base64, functools, http.server, json, os, sys, threading, time, uuid
+from playwright.sync_api import sync_playwright
+
+DIST = sys.argv[1] if len(sys.argv) > 1 else 'dist'
+
+class Spa(http.server.SimpleHTTPRequestHandler):
+    def send_head(self):
+        if not os.path.exists(self.translate_path(self.path)):
+            self.path = '/index.html'
+        return super().send_head()
+    def log_message(self, *a):
+        pass
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Spa, directory=DIST))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{server.server_port}'
+
+USER = str(uuid.UUID(int=1))
+b64 = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
+EXP = int(time.time()) + 3600
+TOKEN = f"{b64({'alg': 'HS256'})}.{b64({'sub': USER, 'exp': EXP})}.sig"
+
+def garment(n, name, category, colour):
+    return dict(id=str(uuid.UUID(int=n)), user_id=USER, name=name, category=category, color=colour,
+                occasions=[], image_path=None, created_at=f'2026-01-0{n - 9}T00:00:00Z')
+
+def mock():
+    return dict(prefs={}, outfits=[], deleted=[], clothes=[
+        garment(10, 'White tee', 'top', '#FFFFFF'), garment(11, 'Black shirt', 'top', '#111111'),
+        garment(12, 'Blue jeans', 'bottom', '#3B82F6'), garment(13, 'Black boots', 'shoes', '#111111')])
+
+def handler(db):
+    def handle(route):
+        req, url = route.request, route.request.url
+        headers = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*',
+                   'access-control-allow-methods': '*'}
+        def reply(body, status=200):
+            route.fulfill(status=status, headers=headers, content_type='application/json', body=json.dumps(body))
+        if req.method == 'OPTIONS':
+            return reply({})
+        if '/auth/v1/user' in url:
+            if req.method == 'PUT':
+                db['prefs'] = req.post_data_json['data']['preferences']
+            return reply(dict(id=USER, aud='authenticated', email='a@example.com',
+                              user_metadata={'preferences': db['prefs']}))
+        if '/rest/v1/clothes' in url:
+            if req.method == 'DELETE':
+                gone = url.split('id=eq.')[1]
+                db['deleted'].append(gone)
+                db['clothes'] = [c for c in db['clothes'] if c['id'] != gone]
+                return reply([])
+            return reply(db['clothes'])
+        if '/rest/v1/outfits' in url:
+            if req.method == 'POST':
+                db['outfits'].insert(0, req.post_data_json)
+                return reply([], 201)
+            return reply(db['outfits'])
+        return reply({})
+    return handle
+
+def open_page(browser, db, path, signed_in=True):
+    ctx = browser.new_context()
+    ctx.route('https://mock.supabase.co/**', handler(db))
+    if signed_in:
+        session = dict(access_token=TOKEN, refresh_token='r', token_type='bearer', expires_in=3600,
+                       expires_at=EXP, user=dict(id=USER, aud='authenticated', email='a@example.com'))
+        ctx.add_init_script(f"localStorage.setItem('sb-mock-auth-token', {json.dumps(json.dumps(session))})")
+    page = ctx.new_page()
+    page.set_default_timeout(6000)
+    page.goto(BASE + path)
+    return page
+
+def wait(page, cond):
+    # Not time.sleep: that would stall the mocked network.
+    for _ in range(60):
+        if cond():
+            return
+        page.wait_for_timeout(100)
+    raise AssertionError('condition not met')
+
+def longpress(page, name):
+    page.get_by_role('button', name=name + ',').click(delay=900, position={'x': 20, 'y': 150})
+
+def test_validation_dialog(b):
+    page = open_page(b, mock(), '/login', signed_in=False)
+    page.locator('input').first.fill('not-an-email')
+    page.get_by_role('button', name='Sign In').last.click()
+    page.get_by_role('alertdialog').get_by_text('does not look like an email').wait_for()
+    page.get_by_role('button', name='OK').click()
+    page.get_by_role('alertdialog').wait_for(state='detached')
+
+def test_delete_cancel_and_confirm(b):
+    db = mock()
+    page = open_page(b, db, '/wardrobe')
+    longpress(page, 'White tee')
+    page.get_by_role('button', name='Cancel').click()
+    assert db['deleted'] == []
+    longpress(page, 'White tee')
+    page.get_by_role('button', name='Delete', exact=True).click()
+    wait(page, lambda: db['deleted'] == [str(uuid.UUID(int=10))])
+    page.get_by_text('White tee').wait_for(state='detached')
+
+def test_dislike_persists(b):
+    db = mock()
+    page = open_page(b, db, '/outfit?occasion=casual')
+    page.get_by_text('Not quite').click()
+    wait(page, lambda: len(db['prefs'].get('dislikedOutfitKeys', [])) == 1)
+    first = db['prefs']['dislikedOutfitKeys'][0]
+    page.wait_for_timeout(700)
+    page.get_by_text('Not quite').click()
+    wait(page, lambda: len(db['prefs']['dislikedOutfitKeys']) == 2)
+    assert first in db['prefs']['dislikedOutfitKeys']
+    page.reload()
+    page.get_by_text('No outfit found').wait_for()
+
+def test_like_then_dislike_keeps_both(b):
+    db = mock()
+    db['prefs'] = {'dislikedOutfitKeys': ['older']}
+    page = open_page(b, db, '/outfit?occasion=casual')
+    page.get_by_text('Wear This').click()
+    wait(page, lambda: len(db['prefs'].get('likedOutfitKeys', [])) == 1)
+    page.wait_for_timeout(700)
+    page.get_by_text('Not quite').click()
+    wait(page, lambda: len(db['prefs']['dislikedOutfitKeys']) == 2)
+    assert 'older' in db['prefs']['dislikedOutfitKeys']
+    liked = db['prefs']['likedOutfitKeys']
+    assert not set(liked) & set(db['prefs']['dislikedOutfitKeys'])
+
+failed = 0
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            try:
+                fn(browser)
+                print('  PASS ', name)
+            except Exception as e:
+                failed += 1
+                print('  FAIL ', name, '-', str(e).split('\n')[0][:110])
+    browser.close()
+sys.exit(1 if failed else 0)

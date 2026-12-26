@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { colorName, generateOutfitForUser, generateOutfits } from '../../lib/stylist';
 import { haptics } from '../../lib/haptics';
 import { type Theme } from '../../lib/theme';
@@ -11,7 +12,8 @@ import { CATEGORY_EMOJI, CATEGORY_LABELS, OCCASIONS, OCCASION_LABELS } from '../
 import type { Category, Occasion, Outfit } from '../../lib/types';
 import type { ClothingView } from '../../lib/wardrobe';
 import { loadWardrobe, logOutfit, recentOutfitKeys } from '../../lib/wardrobe';
-import { getPreferences, savePreferences, type UserPreferences } from '../../lib/preferences';
+import { recordFeedback } from '../../lib/feedback';
+import { getPreferences, type UserPreferences } from '../../lib/preferences';
 
 export default function OutfitScreen() {
   const params = useLocalSearchParams<{ occasion?: string }>();
@@ -104,16 +106,14 @@ export default function OutfitScreen() {
       setSaved(true);
       haptics.success();
       next();
-      // The user wore it, so it counts as a liked signal: remember the key and
-      // grow the style DNA with the colours they actually wore.
+      // Wearing an outfit counts as liking it.
       try {
-        const learned = applyLearnedSignals(preferences, [{ key: current.key, liked: true, colours: current.items.map((i) => i.color) }]);
-        await savePreferences({ ...learned, updatedAt: new Date().toISOString() });
-      } catch {
-        // Feedback is best-effort; never block logging on a preference write.
+        setPreferences(await recordFeedback({ key: current.key, liked: true, colours: current.items.map((i) => i.color) }));
+      } catch (e) {
+        showAlert('Outfit logged, but your like was not saved', e instanceof Error ? e.message : 'Please try again.');
       }
     } catch (e) {
-      Alert.alert('Could not save', e instanceof Error ? e.message : 'Please try again.');
+      showAlert('Could not save', e instanceof Error ? e.message : 'Please try again.');
     }
   }
 
@@ -121,12 +121,12 @@ export default function OutfitScreen() {
   async function rejectIt() {
     if (!current) return;
     try {
-      const learned = applyLearnedSignals(preferences, [{ key: current.key, liked: false, colours: [] }]);
-      await savePreferences({ ...learned, updatedAt: new Date().toISOString() });
-    } catch {
-      // Feedback is best-effort; never block styling on a preference write.
+      // Updating state removes the rejected outfit from the screen straight away.
+      setPreferences(await recordFeedback({ key: current.key, liked: false, colours: [] }));
+    } catch (e) {
+      showAlert('Could not save your feedback', e instanceof Error ? e.message : 'Please try again.');
+      next();
     }
-    next();
   }
 
   if (!occasion) {

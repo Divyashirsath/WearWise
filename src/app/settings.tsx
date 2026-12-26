@@ -1,9 +1,10 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, savePreferences, type UserPreferences } from '../../lib/preferences';
 import type { StyleDNA } from '../../lib/style-dna';
@@ -68,9 +69,9 @@ export default function SettingsScreen() {
         dislikedOutfitKeys: preferences.dislikedOutfitKeys ?? [],
         updatedAt: new Date().toISOString(),
       });
-      Alert.alert('Saved', 'Your style preferences are updated.');
+      showAlert('Saved', 'Your style preferences are updated.');
     } catch (e) {
-      Alert.alert('Could not save', e instanceof Error ? e.message : 'Please try again.');
+      showAlert('Could not save', e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
     }

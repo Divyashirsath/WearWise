@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { generateOutfitForUser } from '../../lib/stylist';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, type UserPreferences } from '../../lib/preferences';
@@ -56,7 +57,7 @@ export default function TryOnScreen() {
   const pickPersonPhoto = async () => {
     const { granted } = await ImagePicker.requestCameraPermissionsAsync();
     if (!granted) {
-      Alert.alert('Camera permission', 'Allow camera access in your phone settings to take a photo.');
+      showAlert('Camera permission', 'Allow camera access in your phone settings to take a photo.');
       return;
     }
     const result = await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [3, 4], quality: 0.8 });
@@ -67,13 +68,13 @@ export default function TryOnScreen() {
       setPersonImage(image);
       setResult(null);
     } catch (e) {
-      Alert.alert('Could not read that photo', e instanceof Error ? e.message : 'Please try again.');
+      showAlert('Could not read that photo', e instanceof Error ? e.message : 'Please try again.');
     }
   };
 
   const generateTryOn = async () => {
     if (!personImage) {
-      Alert.alert('Add a photo first', 'Upload a full-body photo of yourself to try on outfits.');
+      showAlert('Add a photo first', 'Upload a full-body photo of yourself to try on outfits.');
       return;
     }
     setGenerating(true);

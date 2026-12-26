@@ -30,6 +30,8 @@ export type PreferencesResult = {
   preferences: UserPreferences;
   /** True when the user has filled in any preference beyond the defaults. */
   isEmpty: boolean;
+  /** Set when the stored preferences could not be read; do not overwrite them then. */
+  error: Error | null;
 };
 
 /** Reads the style DNA sub-object out of the raw user metadata safely. */
@@ -80,8 +82,7 @@ export async function getPreferences(): Promise<PreferencesResult> {
   };
 
   const isEmpty = !preferences.displayName && preferences.age === undefined && !preferences.styleVibe && (!preferences.styleDNA || preferences.styleDNA.favouriteColours.length === 0);
-  void error;
-  return { preferences, isEmpty };
+  return { preferences, isEmpty, error };
 }
 
 /**

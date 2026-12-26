@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { COLOR_SWATCHES, type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
 import { getClothing, updateClothing } from '../../lib/wardrobe';
@@ -66,10 +67,10 @@ export default function EditClothesScreen() {
     if (!item) return;
     try {
       await updateClothing(item);
-      Alert.alert('Saved', `${item.name} was updated.`);
+      showAlert('Saved', `${item.name} was updated.`);
       router.back();
     } catch (e) {
-      Alert.alert('Could not save', e instanceof Error ? e.message : 'Please try again.');
+      showAlert('Could not save', e instanceof Error ? e.message : 'Please try again.');
     }
   };
 

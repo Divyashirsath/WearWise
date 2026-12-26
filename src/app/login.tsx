@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
+import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { getPreferences } from '../../lib/preferences';
 import { useAppTheme } from '../../lib/use-app-theme';
@@ -31,11 +32,11 @@ export default function LoginScreen() {
   async function submit() {
     if (busy) return;
     if (!email.includes('@')) {
-      Alert.alert('Check your email', 'That does not look like an email address.');
+      showAlert('Check your email', 'That does not look like an email address.');
       return;
     }
     if (password.length < 8) {
-      Alert.alert('Password too short', 'Use at least 8 characters.');
+      showAlert('Password too short', 'Use at least 8 characters.');
       return;
     }
 
@@ -44,7 +45,7 @@ export default function LoginScreen() {
       if (isSignUp) {
         const { needsConfirmation } = await signUp(email.trim(), password);
         if (needsConfirmation) {
-          Alert.alert('Check your inbox', 'Confirm your email address to finish signing up.', [
+          showAlert('Check your inbox', 'Confirm your email address to finish signing up.', [
             { text: 'OK', onPress: () => setMode('signin') },
           ]);
         }
@@ -55,7 +56,7 @@ export default function LoginScreen() {
         if (isEmpty) router.replace('/onboarding');
       }
     } catch (error) {
-      Alert.alert('Something went wrong', error instanceof Error ? error.message : 'Please try again.');
+      showAlert('Something went wrong', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setBusy(false);
     }
