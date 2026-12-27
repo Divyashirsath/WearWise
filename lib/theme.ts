@@ -1,13 +1,13 @@
 /** Shared visual tokens and colour palettes. Pure data only — no React here. */
 
 export const lightTheme = {
-  bg: '#F8F7F4',
+  bg: '#F8F6F2',
   surface: '#FFFFFF',
-  surfaceAlt: '#EDEBE6',
-  border: '#DDD9D2',
-  ink: '#111111',
+  surfaceAlt: '#E9E1D6',
+  border: '#DDD3C6',
+  ink: '#252525',
   inkSoft: '#6E6A63',
-  accent: '#6C4EFF',
+  accent: '#7D6B59',
   danger: '#C2410C',
   dangerSurface: '#FEF3E6',
   /** Text/icon colour on top of `ink` (which is always a filled surface). */
@@ -15,16 +15,16 @@ export const lightTheme = {
 } as const;
 
 export const darkTheme = {
-  bg: '#0E0E13',
-  surface: '#17171D',
-  surfaceAlt: '#1F1F27',
-  border: '#2C2C36',
+  bg: '#191817',
+  surface: '#232120',
+  surfaceAlt: '#2E2B28',
+  border: '#3D3833',
   ink: '#F5F5F4',
   inkSoft: '#A8A29E',
-  accent: '#8B7CFF',
+  accent: '#C4B4A2',
   danger: '#F97316',
   dangerSurface: '#3B2418',
-  onInk: '#0E0E13',
+  onInk: '#191817',
 } as const;
 
 export type Theme = typeof lightTheme | typeof darkTheme;
