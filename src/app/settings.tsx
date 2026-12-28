@@ -5,6 +5,7 @@ import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
 import { serif } from '../../lib/fonts';
+import { deleteAccount } from '../../lib/account';
 import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, savePreferences, type UserPreferences } from '../../lib/preferences';
@@ -255,6 +256,17 @@ export default function SettingsScreen() {
         <Button label="Save preferences" onPress={() => void save()} disabled={busy} loading={busy} style={{ marginTop: 22 }} />
       </View>
 
+      <Button label="Privacy" variant="ghost" onPress={() => router.push('/privacy' as never)} />
+      <Button
+        label="Delete my account"
+        variant="outline"
+        onPress={() =>
+          showAlert('Delete account?', 'Your clothes, photos and outfits are removed for good.', [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Delete forever', style: 'destructive', onPress: () => void deleteAccount().catch((e) => showAlert('Could not delete', e.message)) },
+          ])
+        }
+      />
       <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
     </ScreenScroll>
   );

@@ -30,9 +30,9 @@ const IMAGE_GEN_TOKENS = 1024;
 let cached: LlmConfig | null = null;
 
 function readConfig(): LlmConfig {
-  const provider = (process.env.EXPO_PUBLIC_LLM_PROVIDER ?? '').trim().toLowerCase();
-  const openaiKey = process.env.EXPO_PUBLIC_OPENAI_API_KEY ?? '';
-  const anthropicKey = process.env.EXPO_PUBLIC_ANTHROPIC_API_KEY ?? '';
+  const provider = ('').trim().toLowerCase();
+  const openaiKey = '';
+  const anthropicKey = '';
 
   if (provider === 'openai' && openaiKey) return { provider: 'openai', apiKey: openaiKey };
   if (provider === 'anthropic' && anthropicKey) return { provider: 'anthropic', apiKey: anthropicKey };

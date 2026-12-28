@@ -145,6 +145,19 @@ def test_stylist_answers_without_ai(b):
     page.get_by_text('Outfit for college').click()
     page.get_by_text('For college, try:').wait_for()
 
+def test_forgot_password_and_tryon(b):
+    page = open_page(b, mock(), '/login', signed_in=False)
+    page.locator('input').first.fill('a@example.com')
+    page.get_by_text('Forgot password?').click()
+    page.get_by_text('a reset link is on its way').wait_for()
+    open_page(b, mock(), '/try-on').get_by_text('Coming soon').wait_for()
+
+def test_reset_link_stays_open(b):
+    page = open_page(b, mock(), '/reset-password', signed_in=False)
+    page.get_by_text('Save password').wait_for()
+    page.wait_for_timeout(1000)
+    assert page.url.endswith('/reset-password')
+
 failed = 0
 with sync_playwright() as p:
     browser = p.chromium.launch()

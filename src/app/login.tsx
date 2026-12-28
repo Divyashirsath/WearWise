@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
+import { supabase } from '../../lib/supabase';
 import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { getPreferences } from '../../lib/preferences';
@@ -100,6 +101,18 @@ export default function LoginScreen() {
           <Field label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
           <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry autoComplete={isSignUp ? 'new-password' : 'current-password'} textContentType="password" />
           <Button label={isSignUp ? 'Create Account' : 'Sign In'} onPress={() => void submit()} disabled={busy} loading={busy} style={{ alignSelf: 'stretch' }} />
+          <Button
+            label="Forgot password?"
+            variant="ghost"
+            onPress={() => {
+              if (!email.includes('@')) return showAlert('Enter your email', 'Type your email above, then tap this again.');
+              const redirectTo = typeof window !== 'undefined' && window.location ? `${window.location.origin}/reset-password` : undefined;
+              void supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo }).then(({ error }) =>
+                showAlert(error ? 'Could not send' : 'Check your email', error?.message ?? 'If that account exists, a reset link is on its way.')
+              );
+            }}
+          />
+          <Button label="Privacy" variant="ghost" onPress={() => router.push('/privacy' as never)} />
           <Text style={styles.privacy}>Your wardrobe is private to your account.</Text>
           <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ alignSelf: 'center', marginTop: 8 }} />
         </View>

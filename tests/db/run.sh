@@ -50,6 +50,11 @@ check "AI limit allows 20 a day" "$(asuser $A "select count(*) filter (where ok)
 for i in $(seq 19); do asuser $A "select use_ai_quota()" >/dev/null; done
 check "AI limit blocks the 21st" "$(asuser $A "select use_ai_quota()")" f
 
+file supabase/migrations/20261228100000_delete_account.sql
+sql "insert into clothes(user_id,name) values ('$B','keep')"
+asuser $A "select delete_my_account()" >/dev/null
+check "account deletion removes only that user" "$(sql "select string_agg(id::text,',') from auth.users")/$(sql 'select string_agg(name,$$,$$) from clothes')" "$B/keep"
+
 fresh legacy
 sql "create table public.clothes(id bigint primary key, name text); insert into clothes values (1,'keep me')"
 file supabase/schema.sql

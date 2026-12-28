@@ -30,9 +30,10 @@ function Gate() {
 
   useEffect(() => {
     if (loading) return;
-    if (!session && !onLoginRoute) router.replace('/login');
+    const open = ['reset-password', 'privacy'].includes(segments[0] ?? '');
+    if (!session && !onLoginRoute && !open) router.replace('/login');
     if (session && onLoginRoute) router.replace('/');
-  }, [loading, session, onLoginRoute, router]);
+  }, [loading, session, onLoginRoute, router, segments]);
 
   return (
     <>
