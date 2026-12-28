@@ -48,6 +48,8 @@ def handler(db):
                 db['prefs'] = req.post_data_json['data']['preferences']
             return reply(dict(id=USER, aud='authenticated', email='a@example.com',
                               user_metadata={'preferences': db['prefs']}))
+        if '/functions/v1/stylist' in url:
+            return reply({'reply': 'Wear the White tee.'})
         if '/rest/v1/clothes' in url:
             if req.method == 'DELETE':
                 gone = url.split('id=eq.')[1]
@@ -130,6 +132,11 @@ def test_like_then_dislike_keeps_both(b):
     assert 'older' in db['prefs']['dislikedOutfitKeys']
     liked = db['prefs']['likedOutfitKeys']
     assert not set(liked) & set(db['prefs']['dislikedOutfitKeys'])
+
+def test_stylist_chip_gets_reply(b):
+    page = open_page(b, mock(), '/chat')
+    page.get_by_text('Outfit for college').click()
+    page.get_by_text('Wear the White tee.').wait_for()
 
 failed = 0
 with sync_playwright() as p:

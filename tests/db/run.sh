@@ -45,6 +45,11 @@ if [ -f "$DIR/$MIG" ]; then
   check "rollback keeps data" "$(count)" "$BEFORE"
 fi
 
+file supabase/migrations/20261228000000_ai_usage.sql
+check "AI limit allows 20 a day" "$(asuser $A "select count(*) filter (where ok) from (select use_ai_quota() ok from generate_series(1,1)) x")" 1
+for i in $(seq 19); do asuser $A "select use_ai_quota()" >/dev/null; done
+check "AI limit blocks the 21st" "$(asuser $A "select use_ai_quota()")" f
+
 fresh legacy
 sql "create table public.clothes(id bigint primary key, name text); insert into clothes values (1,'keep me')"
 file supabase/schema.sql

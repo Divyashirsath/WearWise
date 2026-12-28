@@ -11,7 +11,8 @@ import { loadWardrobe, recentOutfitKeys, type ClothingView } from '../../lib/war
 import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
 import { OCCASIONS, OCCASION_EMOJI, OCCASION_LABELS, type Occasion, type Outfit } from '../../lib/types';
-import { askLlmChat, type Message } from '../../lib/llm';
+import { type Message } from '../../lib/llm';
+import { askStylist } from '../../lib/ai-stylist';
 
 const OPENING: Message = {
   role: 'assistant',
@@ -61,8 +62,8 @@ export default function ChatScreen() {
     };
   }, []);
 
-  async function send() {
-    const text = input.trim();
+  async function send(question?: string) {
+    const text = (question ?? input).trim();
     if (!text || busy) return;
 
     const history: Message[] = [...messages, { role: 'user', content: text }];
@@ -74,7 +75,7 @@ export default function ChatScreen() {
       "I'd love to help with that! Tell me a bit more about the occasion or your vibe, and I'll shape a suggestion.";
 
     try {
-      const reply = await askLlmChat(history);
+      const reply = await askStylist(history.slice(1));
       setMessages([...history, { role: 'assistant', content: reply }]);
     } catch (e) {
       setMessages([
@@ -149,6 +150,13 @@ export default function ChatScreen() {
         ) : null}
       </View>
 
+      <View style={styles.chips}>
+        {['What should I wear today?', 'Outfit for college', 'What am I missing?'].map((q) => (
+          <Pressable key={q} accessibilityRole="button" disabled={busy} onPress={() => void send(q)} style={styles.chip}>
+            <Text style={styles.chipText}>{q}</Text>
+          </Pressable>
+        ))}
+      </View>
       <View style={styles.composer}>
         <TextInput
           style={[styles.input, { backgroundColor: t.surface, borderColor: input ? t.ink : t.border, color: t.ink }]}
