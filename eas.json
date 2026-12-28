@@ -2,11 +2,15 @@
   "build": {
     "preview": {
       "android": {
-        "image": "latest"
+        "image": "latest",
+        "buildType": "apk"
       },
       "ios": {
         "image": "latest"
-      }
+      },
+      "distribution": "internal",
+      "environment": "preview",
+      "node": "22.23.3"
     },
     "production": {
       "android": {
