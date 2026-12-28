@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
@@ -106,7 +107,8 @@ export default function LoginScreen() {
             variant="ghost"
             onPress={() => {
               if (!email.includes('@')) return showAlert('Enter your email', 'Type your email above, then tap this again.');
-              const redirectTo = typeof window !== 'undefined' && window.location ? `${window.location.origin}/reset-password` : undefined;
+              // The phone app gets wearwise://reset-password, which reopens the app.
+              const redirectTo = Platform.OS === 'web' ? `${window.location.origin}/reset-password` : Linking.createURL('reset-password');
               void supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo }).then(({ error }) =>
                 showAlert(error ? 'Could not send' : 'Check your email', error?.message ?? 'If that account exists, a reset link is on its way.')
               );

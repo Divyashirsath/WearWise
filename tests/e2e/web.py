@@ -166,6 +166,19 @@ def test_insights_and_edit_open(b):
     page = open_page(b, mock(), '/edit-clothes?id=' + str(uuid.UUID(int=10)))
     wait(page, lambda: page.locator('input').count() > 0)
 
+def test_recovery_link_changes_password(b):
+    db = mock()
+    page = open_page(b, db, f'/reset-password#access_token={TOKEN}&refresh_token=r&type=recovery', signed_in=False)
+    sent = []
+    page.on('request', lambda r: r.method == 'PUT' and '/auth/v1/user' in r.url and sent.append(r.post_data_json))
+    db['prefs'] = {}
+    page.route('**/auth/v1/user', lambda r: r.fulfill(headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'},
+               content_type='application/json', body=json.dumps({'id': USER, 'aud': 'authenticated', 'user_metadata': {}})))
+    page.locator('input').fill('newpassword1')
+    page.get_by_text('Save password').click()
+    page.get_by_text('Password changed').wait_for()
+    assert any(s.get('password') == 'newpassword1' for s in sent)
+
 failed = 0
 with sync_playwright() as p:
     browser = p.chromium.launch()
