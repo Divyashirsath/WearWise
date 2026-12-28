@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { generateOutfitForUser } from '../../lib/stylist';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, type UserPreferences } from '../../lib/preferences';
@@ -158,7 +159,7 @@ export default function PlannerScreen() {
 function makeStyles(t: Theme) {
   return StyleSheet.create({
     header: { paddingTop: 24, paddingBottom: 18 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     label: { fontSize: 13, fontWeight: '700', color: t.inkSoft, marginTop: 8, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -184,7 +185,7 @@ function makeStyles(t: Theme) {
     itemMeta: { fontSize: 13, color: t.inkSoft, marginTop: 2 },
     empty: { alignItems: 'center' },
     emptyIcon: { fontSize: 52, marginBottom: 14 },
-    emptyTitle: { fontSize: 21, fontWeight: '700', color: t.ink },
+    emptyTitle: { fontSize: 21, fontFamily: serif, fontWeight: '400', color: t.ink },
     emptyText: { textAlign: 'center', color: t.inkSoft, marginTop: 10, lineHeight: 21 },
   });
 }

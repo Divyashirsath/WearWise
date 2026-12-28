@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { COLOR_SWATCHES, type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
@@ -206,7 +207,7 @@ function makeStyles(t: Theme) {
   return StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg },
     header: { paddingTop: 24, paddingBottom: 22 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     card: { backgroundColor: t.surface, borderRadius: 20, padding: 20 },
     label: { fontSize: 13, fontWeight: '700', color: t.inkSoft, marginTop: 16, marginBottom: 8 },

@@ -4,6 +4,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import * as ImagePicker from 'expo-image-picker';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { generateOutfitForUser } from '../../lib/stylist';
 import { useAuth } from '../../lib/auth';
@@ -163,7 +164,7 @@ export default function TryOnScreen() {
 function makeStyles(t: Theme) {
   return StyleSheet.create({
     header: { paddingTop: 24, paddingBottom: 18 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     label: { fontSize: 13, fontWeight: '700', color: t.inkSoft, marginTop: 8, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -184,7 +185,7 @@ function makeStyles(t: Theme) {
     panelLine: { color: t.ink, fontSize: 14, marginTop: 6 },
     errorPanel: { backgroundColor: t.dangerSurface },
     result: { marginTop: 18, borderRadius: 24, borderWidth: 1, borderColor: t.border, overflow: 'hidden', backgroundColor: t.surface },
-    resultTitle: { fontSize: 17, fontWeight: '700', color: t.ink, padding: 14 },
+    resultTitle: { fontSize: 17, fontFamily: serif, fontWeight: '400', color: t.ink, padding: 14 },
     resultImage: { width: '100%', height: 360 },
   });
 }

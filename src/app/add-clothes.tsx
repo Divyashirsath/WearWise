@@ -12,6 +12,7 @@ import {
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { Screen } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { describeGuess, detectGarment, inferGarment } from '../../lib/garment-intel';
@@ -332,7 +333,7 @@ export default function AddClothesScreen() {
 
 function makeStyles(t: Theme) {
   return StyleSheet.create({
-    title: { fontSize: 32, fontWeight: '800', color: t.ink, marginTop: 12 },
+    title: { fontSize: 32, fontFamily: serif, fontWeight: '400', color: t.ink, marginTop: 12 },
     subtitle: { fontSize: 16, color: t.inkSoft, marginTop: 8, marginBottom: 22 },
     preview: {
       height: 280,

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { colorName, summarizeWardrobe } from '../../lib/stylist';
 import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
@@ -124,13 +125,13 @@ function makeStyles(t: Theme) {
   return StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg },
     header: { paddingTop: 24, paddingBottom: 22 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
     stat: { width: '50%', paddingHorizontal: 6, marginBottom: 12 },
-    statValue: { fontSize: 26, fontWeight: '800', color: t.ink },
+    statValue: { fontSize: 26, fontFamily: serif, fontWeight: '400', color: t.ink },
     statLabel: { fontSize: 13, color: t.inkSoft, marginTop: 4 },
-    sectionTitle: { fontSize: 22, fontWeight: '800', letterSpacing: -0.2, marginTop: 26, marginBottom: 14, color: t.ink },
+    sectionTitle: { fontSize: 22, fontFamily: serif, fontWeight: '400', letterSpacing: -0.2, marginTop: 26, marginBottom: 14, color: t.ink },
     card: { backgroundColor: t.surface, borderRadius: 20, borderWidth: 1, borderColor: t.border, padding: 20 },
     emptyText: { color: t.inkSoft, lineHeight: 21 },
     readyRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },

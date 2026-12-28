@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { generateOutfitForUser, generateOutfitWithAnchor } from '../../lib/stylist';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, type UserPreferences } from '../../lib/preferences';
@@ -207,7 +208,7 @@ export default function ChatScreen() {
 function makeStyles(t: Theme) {
   return StyleSheet.create({
     header: { paddingTop: 24, paddingBottom: 18 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     thread: { backgroundColor: t.surface, borderRadius: 24, borderWidth: 1, borderColor: t.border, padding: 18, minHeight: 300, maxHeight: 420 },
     row: { flexDirection: 'row', marginBottom: 10 },

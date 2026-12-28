@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
 import { useAuth } from '../../lib/auth';
@@ -423,16 +424,16 @@ function summarizeForHome(wardrobe: ClothingView[]): Summary {
 function makeStyles(t: Theme) {
   return StyleSheet.create({
     header: { paddingBottom: 30 },
-    wordmark: { fontSize: 16, fontWeight: '800', letterSpacing: 4, textTransform: 'uppercase', color: t.ink, marginBottom: 44 },
+    wordmark: { fontSize: 16, fontFamily: serif, fontWeight: '400', letterSpacing: 4, textTransform: 'uppercase', color: t.ink, marginBottom: 44 },
     greeting: { fontSize: 11, fontWeight: '700', letterSpacing: 2.5, textTransform: 'uppercase', color: t.inkSoft, marginBottom: 10 },
-    title: { fontSize: 40, fontWeight: '800', lineHeight: 49, letterSpacing: -0.6, color: t.ink },
+    title: { fontSize: 40, fontFamily: serif, fontWeight: '400', lineHeight: 49, letterSpacing: -0.6, color: t.ink },
     subtitle: { fontSize: 15, color: t.inkSoft, marginTop: 14, lineHeight: 22 },
 
-    heroCard: { marginTop: 30, borderRadius: 28, backgroundColor: t.ink, padding: 26 },
+    heroCard: { marginTop: 30, borderRadius: 10, borderTopLeftRadius: 90, borderTopRightRadius: 90, backgroundColor: t.ink, padding: 26, paddingTop: 44 },
     heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     heroEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 2.5, textTransform: 'uppercase', color: t.ink, opacity: 0.6 },
     heroEmoji: { fontSize: 22 },
-    heroTitle: { fontSize: 34, fontWeight: '800', lineHeight: 40, color: t.onInk, marginTop: 18 },
+    heroTitle: { fontSize: 34, fontFamily: serif, fontWeight: '400', lineHeight: 40, color: t.onInk, marginTop: 18 },
     heroReason: { fontSize: 15, color: t.onInk, opacity: 0.78, marginTop: 12, lineHeight: 23 },
     heroDivider: { height: 1, backgroundColor: t.border, marginVertical: 20 },
     heroItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
@@ -446,19 +447,21 @@ function makeStyles(t: Theme) {
     snapshotEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 2.5, textTransform: 'uppercase', color: t.inkSoft, marginBottom: 16 },
     snapshotStats: { flexDirection: 'row' },
     stat: { flex: 1, alignItems: 'center' },
-    statValue: { fontSize: 30, fontWeight: '800', color: t.ink, lineHeight: 34 },
+    statValue: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink, lineHeight: 34 },
     statValueSmall: { fontSize: 15, fontWeight: '800', color: t.ink, marginTop: 8 },
     statLabel: { fontSize: 11, fontWeight: '600', color: t.inkSoft, marginTop: 6 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 18 },
     chip: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: t.border, marginRight: 8, marginBottom: 8 },
 
-    sectionTitle: { fontSize: 22, fontWeight: '800', letterSpacing: -0.2, marginTop: 38, marginBottom: 16, color: t.ink },
+    sectionTitle: { fontSize: 22, fontFamily: serif, fontWeight: '400', letterSpacing: -0.2, marginTop: 38, marginBottom: 16, color: t.ink },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
     slot: { width: '48%', paddingHorizontal: 6, marginBottom: 12 },
     card: {
       backgroundColor: t.surface,
-      borderRadius: 22,
+      borderRadius: 10,
+      borderTopLeftRadius: 60,
+      borderTopRightRadius: 60,
       borderWidth: 1,
       borderColor: t.border,
       paddingVertical: 24,
@@ -471,7 +474,7 @@ function makeStyles(t: Theme) {
     cardTextSelected: { color: t.onInk },
 
     result: { marginTop: 16, padding: 22, borderRadius: 24, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border },
-    resultTitle: { fontSize: 21, fontWeight: '800', color: t.ink },
+    resultTitle: { fontSize: 21, fontFamily: serif, fontWeight: '400', color: t.ink },
     resultText: { fontSize: 17, marginTop: 8, color: t.ink },
     resultSubtext: { color: t.inkSoft, marginTop: 8, lineHeight: 20 },
 

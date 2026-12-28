@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { colorName, generateOutfitForUser, generateOutfits } from '../../lib/stylist';
 import { haptics } from '../../lib/haptics';
@@ -254,7 +255,7 @@ function makeStyles(t: Theme) {
   return StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg },
     kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 2.5, color: t.accent, marginTop: 12 },
-    title: { fontSize: 40, fontWeight: '800', lineHeight: 49, letterSpacing: -0.6, color: t.ink, marginTop: 8 },
+    title: { fontSize: 40, fontFamily: serif, fontWeight: '400', lineHeight: 49, letterSpacing: -0.6, color: t.ink, marginTop: 8 },
     sub: { fontSize: 15, color: t.inkSoft, marginTop: 10, marginBottom: 24 },
     // `gap` rather than a margin on every row, which would also add dead space
     // below the last item.
@@ -277,7 +278,7 @@ function makeStyles(t: Theme) {
     reason: { color: t.inkSoft, lineHeight: 22, marginTop: 18 },
     counter: { textAlign: 'center', color: t.inkSoft, fontSize: 13, marginTop: 16 },
     emptyIcon: { fontSize: 52, marginBottom: 14 },
-    emptyTitle: { fontSize: 21, fontWeight: '700', color: t.ink },
+    emptyTitle: { fontSize: 21, fontFamily: serif, fontWeight: '400', color: t.ink },
     emptyText: { textAlign: 'center', color: t.inkSoft, marginTop: 10, lineHeight: 21 },
   });
 }

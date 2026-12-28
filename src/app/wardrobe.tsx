@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { colorName } from '../../lib/stylist';
 import { type Theme } from '../../lib/theme';
@@ -174,24 +175,28 @@ function makeStyles(t: Theme) {
   return StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg },
     header: { paddingTop: 24, paddingBottom: 22 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     panel: { backgroundColor: t.surface, borderRadius: 24, padding: 30, alignItems: 'center' },
     emptyIcon: { fontSize: 52, marginBottom: 14 },
-    emptyTitle: { fontSize: 21, fontWeight: '700', color: t.ink },
+    emptyTitle: { fontSize: 21, fontFamily: serif, fontWeight: '400', color: t.ink },
     emptyText: { textAlign: 'center', color: t.inkSoft, marginTop: 10, lineHeight: 21 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
     slot: { width: '50%', paddingHorizontal: 6, marginBottom: 12 },
     card: {
       backgroundColor: t.surface,
-      borderRadius: 20,
+      borderRadius: 10,
+      borderTopLeftRadius: 70,
+      borderTopRightRadius: 70,
       borderWidth: 1,
       borderColor: t.border,
       padding: 10,
     },
     thumb: {
       height: 150,
-      borderRadius: 14,
+      borderRadius: 6,
+      borderTopLeftRadius: 62,
+      borderTopRightRadius: 62,
       backgroundColor: t.surfaceAlt,
       alignItems: 'center',
       justifyContent: 'center',

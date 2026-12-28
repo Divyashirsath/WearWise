@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
+import { serif } from '../../lib/fonts';
 import { OCCASION_EMOJI, OCCASION_LABELS } from '../../lib/types';
 import type { ClothingView, OutfitRecord } from '../../lib/wardrobe';
 import { loadOutfitHistory, loadWardrobe } from '../../lib/wardrobe';
@@ -106,11 +107,11 @@ function makeStyles(t: Theme) {
   return StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg },
     header: { paddingTop: 24, paddingBottom: 22 },
-    title: { fontSize: 30, fontWeight: '800', color: t.ink },
+    title: { fontSize: 30, fontFamily: serif, fontWeight: '400', color: t.ink },
     subtitle: { color: t.inkSoft, marginTop: 8, fontSize: 15 },
     empty: { backgroundColor: t.surface, borderRadius: 24, padding: 30, alignItems: 'center' },
     emptyIcon: { fontSize: 52, marginBottom: 14 },
-    emptyTitle: { fontSize: 21, fontWeight: '700', color: t.ink },
+    emptyTitle: { fontSize: 21, fontFamily: serif, fontWeight: '400', color: t.ink },
     emptyText: { textAlign: 'center', color: t.inkSoft, marginTop: 10, lineHeight: 21 },
     card: { backgroundColor: t.surface, borderRadius: 20, borderWidth: 1, borderColor: t.border, padding: 20, marginTop: 14 },
     cardEmoji: { fontSize: 30, marginBottom: 6 },
