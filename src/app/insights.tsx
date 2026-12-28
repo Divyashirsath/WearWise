@@ -42,7 +42,7 @@ export default function InsightsScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={useAppTheme().ink} />
+        <ActivityIndicator size="large" color={t.ink} />
       </View>
     );
   }

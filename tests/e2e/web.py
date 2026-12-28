@@ -56,6 +56,9 @@ def handler(db):
                 db['deleted'].append(gone)
                 db['clothes'] = [c for c in db['clothes'] if c['id'] != gone]
                 return reply([])
+            if '&id=eq.' in url:
+                wanted = url.split('&id=eq.')[1]
+                return reply(next(c for c in db['clothes'] if c['id'] == wanted))
             return reply(db['clothes'])
         if '/rest/v1/outfits' in url:
             if req.method == 'POST':
@@ -157,6 +160,11 @@ def test_reset_link_stays_open(b):
     page.get_by_text('Save password').wait_for()
     page.wait_for_timeout(1000)
     assert page.url.endswith('/reset-password')
+
+def test_insights_and_edit_open(b):
+    open_page(b, mock(), '/insights').get_by_text('Items saved').wait_for()
+    page = open_page(b, mock(), '/edit-clothes?id=' + str(uuid.UUID(int=10)))
+    wait(page, lambda: page.locator('input').count() > 0)
 
 failed = 0
 with sync_playwright() as p:

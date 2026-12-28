@@ -67,7 +67,7 @@ export default function WardrobeScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={useAppTheme().ink} />
+        <ActivityIndicator size="large" color={t.ink} />
       </View>
     );
   }
@@ -75,7 +75,7 @@ export default function WardrobeScreen() {
   return (
     <ScreenScroll
       refreshControl={
-        <RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={useAppTheme().ink} />
+        <RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={t.ink} />
       }
     >
       <View style={styles.header}>
