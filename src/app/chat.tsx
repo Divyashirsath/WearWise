@@ -12,6 +12,7 @@ import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
 import { OCCASIONS, OCCASION_EMOJI, OCCASION_LABELS, type Occasion, type Outfit } from '../../lib/types';
 import { type Message } from '../../lib/llm';
+import { gapReply, readQuestion } from '../../lib/free-reply';
 import { askStylist } from '../../lib/ai-stylist';
 
 const OPENING: Message = {
@@ -71,17 +72,20 @@ export default function ChatScreen() {
     setInput('');
     setBusy(true);
 
-    const fallback =
-      "I'd love to help with that! Tell me a bit more about the occasion or your vibe, and I'll shape a suggestion.";
-
     try {
       const reply = await askStylist(history.slice(1));
       setMessages([...history, { role: 'assistant', content: reply }]);
-    } catch (e) {
-      setMessages([
-        ...history,
-        { role: 'assistant', content: e instanceof Error ? e.message : fallback },
-      ]);
+    } catch {
+      // No AI available (not set up, offline or daily limit): answer for free from the wardrobe.
+      const { occasion: wanted, wantsGaps } = readQuestion(text, occasion);
+      let content = gapReply(wardrobe);
+      if (!wantsGaps) {
+        const outfit = await generateOutfitForUser(wardrobe, wanted, recent, preferences).catch(() => null);
+        content = outfit
+          ? [`For ${OCCASION_LABELS[wanted].toLowerCase()}, try:`, ...outfit.items.map((i) => `• ${i.name}`), outfit.reason].join('\n')
+          : `I couldn't build a full outfit yet. ${content}`;
+      }
+      setMessages([...history, { role: 'assistant', content }]);
     } finally {
       setBusy(false);
     }

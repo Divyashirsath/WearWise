@@ -138,6 +138,13 @@ def test_stylist_chip_gets_reply(b):
     page.get_by_text('Outfit for college').click()
     page.get_by_text('Wear the White tee.').wait_for()
 
+def test_stylist_answers_without_ai(b):
+    page = open_page(b, mock(), '/chat')
+    page.route('**/functions/v1/stylist', lambda r: r.fulfill(status=503, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, body='{}'))
+    page.wait_for_timeout(1500)
+    page.get_by_text('Outfit for college').click()
+    page.get_by_text('For college, try:').wait_for()
+
 failed = 0
 with sync_playwright() as p:
     browser = p.chromium.launch()
