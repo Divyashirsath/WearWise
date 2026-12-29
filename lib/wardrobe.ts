@@ -37,7 +37,7 @@ export async function uploadClothingImage(uri: string, userId: string): Promise<
     contentType: 'image/jpeg',
     upsert: false,
   });
-  if (error) fail('Upload failed', error);
+  if (error) fail('Could not upload your photo. Check your internet and try again', null);
 
   return path;
 }
@@ -173,4 +173,16 @@ export async function loadOutfitHistory(limit = 50): Promise<OutfitRecord[]> {
 
   if (error) fail('Could not read your outfit history', error);
   return (data ?? []) as OutfitRecord[];
+}
+
+/** Gives a saved garment a new photo, then removes the old file. */
+export async function replacePhoto(item: ClothingView, uri: string): Promise<string> {
+  const path = await uploadClothingImage(uri, item.user_id);
+  const { error } = await supabase.from('clothes').update({ image_path: path }).eq('id', item.id);
+  if (error) {
+    await discardClothingImage(path);
+    fail('Could not save the new photo', null);
+  }
+  if (item.image_path) await discardClothingImage(item.image_path);
+  return path;
 }

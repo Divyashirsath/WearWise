@@ -5,7 +5,7 @@ import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
 import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
-import { colorName, generateOutfitForUser, generateOutfits } from '../../lib/stylist';
+import { colorName, generateOutfits } from '../../lib/stylist';
 import { haptics } from '../../lib/haptics';
 import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
@@ -67,13 +67,8 @@ export default function OutfitScreen() {
     }
     let active = true;
     void (async () => {
-      const outfit = await generateOutfitForUser(items, occasion, recent, preferences);
-      if (!active) return;
-      if (outfit) {
-        setResult({ outfits: [outfit], missing: [], wardrobeSize: items.length });
-      } else {
-        setResult(generateOutfits(items, occasion, recent, preferences));
-      }
+      // All ranked options, so "Try Another" has something to show.
+      setResult(generateOutfits(items, occasion, recent, preferences));
     })();
     return () => {
       active = false;

@@ -1,6 +1,7 @@
+import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, Image, View } from 'react-native';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
@@ -8,7 +9,7 @@ import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { COLOR_SWATCHES, type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
-import { getClothing, updateClothing } from '../../lib/wardrobe';
+import { getClothing, replacePhoto, updateClothing } from '../../lib/wardrobe';
 import type { ClothingView, Category, Occasion } from '../../lib/types';
 import { CATEGORIES, CATEGORY_LABELS, OCCASIONS } from '../../lib/types';
 
@@ -63,6 +64,23 @@ export default function EditClothesScreen() {
 
   const t = useAppTheme();
   const styles = makeStyles(t);
+
+  const [uploading, setUploading] = useState(false);
+  const changePhoto = async () => {
+    if (!item) return;
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    if (picked.canceled) return;
+    setUploading(true);
+    try {
+      const uri = picked.assets[0].uri;
+      const image_path = await replacePhoto(item, uri);
+      setItem((prev) => (prev ? { ...prev, image_path, imageUrl: uri } : prev));
+    } catch (e) {
+      showAlert('Photo not saved', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const save = async () => {
     if (!item) return;
@@ -125,6 +143,17 @@ export default function EditClothesScreen() {
       </View>
 
       <View style={styles.card}>
+        {item.imageUrl ? (
+          <Image source={{ uri: item.imageUrl }} style={{ width: '100%', height: 220, borderRadius: 8 }} resizeMode="contain" />
+        ) : null}
+        <Button
+          label={item.imageUrl ? 'Change photo' : 'Add photo'}
+          variant="outline"
+          onPress={() => void changePhoto()}
+          loading={uploading}
+          disabled={uploading}
+          style={{ marginVertical: 12 }}
+        />
         <Field
           label="Name"
           value={item.name}

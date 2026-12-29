@@ -1,3 +1,4 @@
+import { Field } from '../components/field';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -25,6 +26,8 @@ export default function WardrobeScreen() {
   const [items, setItems] = useState<ClothingView[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<string | null>(null);
   const styles = makeStyles(t);
 
   const refresh = useCallback(async () => {
@@ -72,6 +75,10 @@ export default function WardrobeScreen() {
     );
   }
 
+  const shown = items.filter(
+    (i) => (!filter || i.category === filter) && i.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
   return (
     <ScreenScroll
       refreshControl={
@@ -108,7 +115,24 @@ export default function WardrobeScreen() {
         </View>
       ) : (
         <View style={styles.grid}>
-          {items.map((item) => (
+          <View style={{ width: '100%' }}>
+            <Field label="Search" value={query} onChangeText={setQuery} placeholder="Name of an item" />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                <Pressable
+                  key={value}
+                  onPress={() => setFilter(filter === value ? null : value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: filter === value }}
+                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: t.ink, backgroundColor: filter === value ? t.ink : 'transparent' }}
+                >
+                  <Text style={{ color: filter === value ? t.bg : t.ink }}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+          {shown.length === 0 ? <Text style={styles.emptyText}>No items match.</Text> : null}
+          {shown.map((item) => (
             <Pressable
               key={item.id}
               onLongPress={() => void confirmDelete(item)}
@@ -134,6 +158,14 @@ export default function WardrobeScreen() {
                       accessibilityHint="Opens the editor"
                     >
                       <Text style={styles.editText}>✏️</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => void confirmDelete(item)}
+                      style={{ position: 'absolute', left: 8, bottom: 8, padding: 8, borderRadius: 18, backgroundColor: t.surface }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Delete ${item.name}`}
+                    >
+                      <Text style={styles.editText}>🗑️</Text>
                     </Pressable>
                     <Pressable
                       onPress={() => router.push({ pathname: '/chat', params: { item: item.id } })}
