@@ -6,6 +6,7 @@ import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
 import { serif } from '../../lib/fonts';
 import { deleteAccount } from '../../lib/account';
+import { confirmLogout } from '../../lib/logout';
 import { showAlert } from '../../lib/dialog';
 import { useAuth } from '../../lib/auth';
 import { getPreferences, savePreferences, type UserPreferences } from '../../lib/preferences';
@@ -256,6 +257,8 @@ export default function SettingsScreen() {
         <Button label="Save preferences" onPress={() => void save()} disabled={busy} loading={busy} style={{ marginTop: 22 }} />
       </View>
 
+      <Button label="Log out" variant="outline" onPress={() => confirmLogout('local')} />
+      <Button label="Log out of all devices" variant="ghost" onPress={() => confirmLogout('global')} />
       <Button label="Privacy" variant="ghost" onPress={() => router.push('/privacy' as never)} />
       <Button
         label="Delete my account"

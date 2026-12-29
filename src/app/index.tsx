@@ -6,6 +6,7 @@ import { ScreenScroll } from '../components/screen';
 import { serif } from '../../lib/fonts';
 import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
+import { confirmLogout } from '../../lib/logout';
 import { useAuth } from '../../lib/auth';
 import { generateOutfitForUser, generateOutfitRemix, generateOutfitForWeather, rateOutfit, matchAccessory, generateTripPlan } from '../../lib/stylist';
 import { analysePalette } from '../../lib/palette';
@@ -18,7 +19,7 @@ type Summary = { total: number; topColour: { hex: string; count: number } | null
 
 export default function HomeScreen() {
   const t = useAppTheme();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [occasion, setOccasion] = useState<Occasion | null>(null);
   const [recommendation, setRecommendation] = useState<Outfit | null>(null);
   const [recommendationBusy, setRecommendationBusy] = useState(false);
@@ -397,7 +398,7 @@ export default function HomeScreen() {
       <Button label="📅 Outfit Planner" variant="outline" onPress={() => router.push('/planner')} style={{ marginTop: 8 }} />
       <Button label="🪞 Virtual Try-On" variant="outline" onPress={() => router.push('/try-on')} style={{ marginTop: 8 }} />
 
-      <Button label="Sign out" variant="ghost" onPress={() => void signOut()} style={{ marginTop: 8 }} />
+      <Button label="Log out" variant="ghost" onPress={() => confirmLogout('local')} style={{ marginTop: 8 }} />
 
       <Text style={styles.footer}>{user?.email}</Text>
     </ScreenScroll>

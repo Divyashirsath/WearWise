@@ -179,6 +179,37 @@ def test_recovery_link_changes_password(b):
     page.get_by_text('Password changed').wait_for()
     assert any(s.get('password') == 'newpassword1' for s in sent)
 
+def test_stays_logged_in_until_logout(b):
+    db = mock()
+    page = open_page(b, db, '/settings')
+    for _ in range(3):
+        page.reload()
+        page.get_by_text('Log out of all devices').wait_for()
+    urls = []
+    page.on('request', lambda r: '/auth/v1/logout' in r.url and r.method == 'POST' and urls.append(r.url))
+    page.get_by_role('button', name='Log out', exact=True).click()
+    page.get_by_role('alertdialog').get_by_role('button', name='Cancel').click()
+    assert urls == [] and '/settings' in page.url
+    page.get_by_role('button', name='Log out', exact=True).click()
+    page.get_by_role('alertdialog').get_by_role('button', name='Log out').click()
+    wait(page, lambda: '/login' in page.url)
+    assert 'scope=local' in urls[0]
+
+def test_expired_token_is_renewed_not_logged_out(b):
+    page = open_page(b, mock(), '/login', signed_in=False)
+    used = []
+    def refresh(route):
+        used.append(1)
+        route.fulfill(headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, content_type='application/json',
+                      body=json.dumps(dict(access_token=TOKEN, refresh_token='r2', token_type='bearer', expires_in=3600, expires_at=EXP,
+                                           user=dict(id=USER, aud='authenticated', email='a@example.com'))))
+    page.route('**/auth/v1/token**', refresh)
+    old = dict(access_token=TOKEN, refresh_token='r', token_type='bearer', expires_in=3600, expires_at=1000, user=dict(id=USER, aud='authenticated'))
+    page.evaluate('s => localStorage.setItem("sb-mock-auth-token", s)', json.dumps(old))
+    page.goto(BASE + '/settings')
+    page.get_by_text('Log out of all devices').wait_for()
+    assert used and '/settings' in page.url
+
 failed = 0
 with sync_playwright() as p:
     browser = p.chromium.launch()
