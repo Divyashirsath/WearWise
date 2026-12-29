@@ -70,18 +70,18 @@ export default function LoginScreen() {
   return (
     <ScreenScroll>
       <View style={[styles.page, wide && styles.pageWide]}>
-        <View style={[styles.cover, wide && styles.coverWide]}>
+        <View style={wide ? [styles.cover, styles.coverWide] : styles.compact}>
           <Text style={styles.masthead}>WEARWISE</Text>
-          <View style={styles.board} aria-hidden>
+          {wide ? <View style={styles.board} aria-hidden>
             {SWATCHES.map((w) => (
               <View key={w.name} style={[styles.swatch, { transform: [{ rotate: w.tilt }] }]}>
                 <View style={[styles.cloth, { backgroundColor: w.color }]} />
                 <Text style={styles.swatchName}>{w.name}</Text>
               </View>
             ))}
-          </View>
-          <Text style={styles.headline}>Dress smarter.{'\n'}<Text style={styles.italic}>Style better.</Text></Text>
-          <Text style={styles.sub}>Your own wardrobe, styled into outfits for the day ahead.</Text>
+          </View> : null}
+          <Text style={[styles.headline, !wide && styles.headlineSmall]}>Dress smarter.{wide ? '\n' : ' '}<Text style={styles.italic}>Style better.</Text></Text>
+          {wide ? <Text style={styles.sub}>Your own wardrobe, styled into outfits for the day ahead.</Text> : null}
         </View>
 
         <View style={[styles.form, wide && styles.formWide]}>
@@ -125,7 +125,9 @@ export default function LoginScreen() {
 
 function makeStyles(t: Theme) {
   return StyleSheet.create({
-    page: { paddingVertical: 24, gap: 28 },
+    page: { paddingVertical: 8, gap: 16 },
+    compact: { alignItems: 'center', backgroundColor: t.surfaceAlt, borderTopLeftRadius: 60, borderTopRightRadius: 60, borderRadius: 8, padding: 14 },
+    headlineSmall: { fontSize: 18, lineHeight: 24, marginTop: 6 },
     pageWide: { flexDirection: 'row', alignItems: 'center', gap: 48 },
     cover: { backgroundColor: t.surfaceAlt, borderTopLeftRadius: 160, borderTopRightRadius: 160, borderRadius: 8, padding: 24, paddingTop: 48, alignItems: 'center' },
     coverWide: { flex: 1 },
@@ -139,8 +141,8 @@ function makeStyles(t: Theme) {
     sub: { color: t.inkSoft, textAlign: 'center', marginTop: 12, fontSize: 15, lineHeight: 22 },
     form: {},
     formWide: { flex: 1 },
-    formTitle: { fontFamily: serif, fontSize: 28, color: t.ink, marginBottom: 16 },
-    tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: 1, borderColor: t.border, marginBottom: 20 },
+    formTitle: { fontFamily: serif, fontSize: 28, color: t.ink, marginBottom: 6 },
+    tabs: { flexDirection: 'row', gap: 24, borderBottomWidth: 1, borderColor: t.border, marginBottom: 12 },
     tab: { paddingVertical: 10, borderBottomWidth: 2, borderColor: 'transparent' },
     tabOn: { borderColor: t.ink },
     tabText: { fontSize: 14, color: t.inkSoft },
