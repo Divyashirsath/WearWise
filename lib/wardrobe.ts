@@ -1,4 +1,5 @@
 import { BUCKET, supabase } from './supabase';
+import { readPhoto } from './read-photo';
 import { outfitKey } from './outfit-key';
 import type { Clothing, ClothingDraft, ClothingView, Occasion } from './types';
 
@@ -29,14 +30,11 @@ function randomId(): string {
 export async function uploadClothingImage(uri: string, userId: string): Promise<string> {
   const path = `${userId}/${randomId()}.jpg`;
 
-  const response = await fetch(uri);
-  if (!response.ok) fail(`Could not read the selected photo (${response.status})`, null);
-
-  const blob = await response.blob();
-  const buffer = await blob.arrayBuffer();
+  const buffer = await readPhoto(uri);
+  if (!buffer.byteLength) fail('The selected photo is empty', null);
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, {
-    contentType: blob.type || 'image/jpeg',
+    contentType: 'image/jpeg',
     upsert: false,
   });
   if (error) fail('Upload failed', error);
