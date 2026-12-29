@@ -31,6 +31,7 @@ export function generateOutfits(
   recentKeys: string[] = [],
   preferences: UserPreferences = {},
 ): StylistResult {
+  wardrobe = wardrobe.filter((c) => !c.in_wash);
   const has = (slot: Category) => wardrobe.some((c) => c.category === slot);
   const hasShoes = has('shoes');
   const hasSeparates = SEPARATES.every(has);

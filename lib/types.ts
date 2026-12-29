@@ -30,6 +30,7 @@ export type Clothing = {
   color: string;
   occasions: Occasion[];
   image_path: string | null;
+  in_wash?: boolean;
   created_at: string;
 };
 

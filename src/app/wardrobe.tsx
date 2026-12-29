@@ -181,7 +181,7 @@ export default function WardrobeScreen() {
                     {item.name}
                   </Text>
                   <Text style={styles.itemMeta} numberOfLines={1}>
-                    {colorName(item.color)}
+                    {item.in_wash ? '🧺 In the wash' : colorName(item.color)}
                   </Text>
                 </View>
               )}

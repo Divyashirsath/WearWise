@@ -1,6 +1,7 @@
+import { whatsappLink } from '../../lib/share';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View , Linking } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
 import { serif } from '../../lib/fonts';
@@ -200,6 +201,13 @@ export default function OutfitScreen() {
               style={{ marginTop: 10 }}
             />
           ) : null}
+
+          <Button
+            label="Share on WhatsApp"
+            variant="outline"
+            onPress={() => void Linking.openURL(whatsappLink(current.items.map((i) => i.name)))}
+            style={{ marginTop: 10 }}
+          />
 
           <Button
             label="Not quite"

@@ -9,7 +9,7 @@ import { serif } from '../../lib/fonts';
 import { showAlert } from '../../lib/dialog';
 import { COLOR_SWATCHES, type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
-import { getClothing, replacePhoto, updateClothing } from '../../lib/wardrobe';
+import { getClothing, replacePhoto, setInWash, updateClothing } from '../../lib/wardrobe';
 import type { ClothingView, Category, Occasion } from '../../lib/types';
 import { CATEGORIES, CATEGORY_LABELS, OCCASIONS } from '../../lib/types';
 
@@ -153,6 +153,16 @@ export default function EditClothesScreen() {
           loading={uploading}
           disabled={uploading}
           style={{ marginVertical: 12 }}
+        />
+        <Button
+          label={item.in_wash ? '🧺 In the wash. Tap when clean' : 'Mark as in the wash'}
+          variant="outline"
+          onPress={() =>
+            void setInWash(item.id, !item.in_wash)
+              .then(() => setItem((prev) => (prev ? { ...prev, in_wash: !prev.in_wash } : prev)))
+              .catch((e) => showAlert('Not saved', e.message))
+          }
+          style={{ marginBottom: 12 }}
         />
         <Field
           label="Name"

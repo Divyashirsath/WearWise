@@ -46,7 +46,7 @@ export async function uploadClothingImage(uri: string, userId: string): Promise<
 export async function loadWardrobe(): Promise<ClothingView[]> {
   const { data, error } = await supabase
     .from('clothes')
-    .select('id,user_id,name,category,color,occasions,image_path,created_at')
+    .select('*')
     .order('created_at', { ascending: false });
 
   if (error) fail('Could not load your wardrobe', error);
@@ -80,7 +80,7 @@ export async function addClothing(draft: ClothingDraft): Promise<void> {
 export async function getClothing(id: string): Promise<ClothingView> {
   const { data, error } = await supabase
     .from('clothes')
-    .select('id,user_id,name,category,color,occasions,image_path,created_at')
+    .select('*')
     .eq('id', id)
     .single();
 
@@ -185,4 +185,9 @@ export async function replacePhoto(item: ClothingView, uri: string): Promise<str
   }
   if (item.image_path) await discardClothingImage(item.image_path);
   return path;
+}
+
+export async function setInWash(id: string, inWash: boolean): Promise<void> {
+  const { error } = await supabase.from('clothes').update({ in_wash: inWash }).eq('id', id);
+  if (error) fail('Could not update the laundry status', null);
 }
