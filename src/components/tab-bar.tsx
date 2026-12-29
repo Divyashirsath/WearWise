@@ -8,6 +8,7 @@ const TABS = [
   ['/', '🏠', 'Home'],
   ['/wardrobe', '👗', 'Closet'],
   ['/add-clothes', '➕', 'Add'],
+  ['/calendar', '📅', 'Plan'],
   ['/chat', '💬', 'Stylist'],
   ['/settings', '⚙️', 'Settings'],
 ] as const;
