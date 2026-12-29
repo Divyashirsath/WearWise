@@ -2,6 +2,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { TabBar } from '../components/tab-bar';
 import { DialogHost } from '../components/dialog-host';
 import { AuthProvider, useAuth } from '../../lib/auth';
 import { useAppTheme } from '../../lib/use-app-theme';
@@ -44,6 +45,7 @@ function Gate() {
           contentStyle: { backgroundColor: useAppTheme().bg },
         }}
       />
+      <TabBar />
       <DialogHost />
     </>
   );

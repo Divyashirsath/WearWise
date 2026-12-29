@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/button';
 import { ScreenScroll } from '../components/screen';
@@ -13,6 +13,8 @@ import { useAppTheme } from '../../lib/use-app-theme';
 import { OCCASIONS, OCCASION_EMOJI, OCCASION_LABELS, type Occasion, type Outfit } from '../../lib/types';
 import { type Message } from '../../lib/llm';
 import { gapReply, readQuestion } from '../../lib/free-reply';
+import { clearChat, loadChat, saveChat } from '../../lib/chat-history';
+import { showAlert } from '../../lib/dialog';
 import { askStylist } from '../../lib/ai-stylist';
 
 const OPENING: Message = {
@@ -62,6 +64,40 @@ export default function ChatScreen() {
       active = false;
     };
   }, []);
+
+  /** How many messages are already stored; null until the saved chat has loaded. */
+  const stored = useRef<number | null>(null);
+  useEffect(() => {
+    loadChat()
+      .then((saved) => {
+        stored.current = 1 + saved.length;
+        setMessages((prev) => [OPENING, ...saved, ...prev.slice(1)]);
+      })
+      .catch(() => undefined); // chat still works, it just is not saved
+  }, []);
+  useEffect(() => {
+    if (stored.current === null || busy || busyOutfit || messages.length <= stored.current) return;
+    const fresh = messages.slice(stored.current) as { role: 'user' | 'assistant'; content: string }[];
+    stored.current = messages.length;
+    saveChat(fresh).catch(() => showAlert('Chat not saved', 'Check your internet connection.'));
+  }, [messages, busy, busyOutfit]);
+
+  function askToClear() {
+    showAlert('Clear chat?', 'Your saved messages are deleted.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Clear',
+        style: 'destructive',
+        onPress: () =>
+          void clearChat()
+            .then(() => {
+              stored.current = 1;
+              setMessages([OPENING]);
+            })
+            .catch(() => showAlert('Could not clear', 'Please try again.')),
+      },
+    ]);
+  }
 
   async function send(question?: string) {
     const text = (question ?? input).trim();
@@ -154,6 +190,11 @@ export default function ChatScreen() {
         ) : null}
       </View>
 
+      {messages.length > 1 ? (
+        <Pressable accessibilityRole="button" onPress={askToClear} disabled={busy || busyOutfit} style={{ alignSelf: 'flex-end', padding: 8 }}>
+          <Text style={styles.chipText}>Clear chat</Text>
+        </Pressable>
+      ) : null}
       <View style={styles.chips}>
         {['What should I wear today?', 'Outfit for college', 'What am I missing?'].map((q) => (
           <Pressable key={q} accessibilityRole="button" disabled={busy} onPress={() => void send(q)} style={styles.chip}>
