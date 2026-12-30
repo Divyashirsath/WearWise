@@ -57,6 +57,15 @@ export default function InsightsScreen() {
 
   const topColourLabel = summary.topColour ? `${colorName(summary.topColour.hex)} · ${summary.topColour.count} worn` : '—';
 
+  const worn = new Map<string, number>();
+  for (const outfit of history) for (const id of outfit.item_ids) worn.set(id, (worn.get(id) ?? 0) + 1);
+  const count = (id: string) => worn.get(id) ?? 0;
+  const mostWorn = wardrobe.filter((i) => count(i.id) > 0).sort((a, b) => count(b.id) - count(a.id)).slice(0, 3);
+  const neverWorn = wardrobe.filter((i) => count(i.id) === 0);
+  const used = wardrobe.length ? Math.round(((wardrobe.length - neverWorn.length) / wardrobe.length) * 100) : 0;
+  const line = { color: t.ink, marginTop: 8, fontSize: 15 };
+  const heading = { fontFamily: serif, fontSize: 20, color: t.ink, marginTop: 24 };
+
   return (
     <ScreenScroll>
       <View style={styles.header}>
@@ -115,6 +124,22 @@ export default function InsightsScreen() {
           ))
         )}
       </View>
+
+      <Text style={heading}>You wear {used}% of your wardrobe</Text>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: t.border, marginTop: 8 }}>
+        <View style={{ height: 8, borderRadius: 4, backgroundColor: t.ink, width: `${used}%` }} />
+      </View>
+
+      <Text style={heading}>Most worn</Text>
+      {mostWorn.length === 0 ? <Text style={line}>Tap “I’ll Wear This” on an outfit to start tracking.</Text> : null}
+      {mostWorn.map((i) => (
+        <Text key={i.id} style={line}>{i.name}: worn {count(i.id)} {count(i.id) === 1 ? 'time' : 'times'}</Text>
+      ))}
+
+      <Text style={heading}>Waiting to be worn ({neverWorn.length})</Text>
+      {neverWorn.slice(0, 5).map((i) => (
+        <Text key={i.id} style={line}>{i.name}</Text>
+      ))}
 
       <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
     </ScreenScroll>
