@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { Button } from '../components/button';
@@ -104,6 +105,7 @@ export default function CalendarScreen() {
           </View>
         ))}
       </View>
+      <Button label="🧳 Pack for a trip" variant="ghost" onPress={() => router.push('/packing' as never)} />
       <Button label="Save plan" loading={busy} disabled={busy || (!event.trim() && !picked.length)}
         onPress={() => void run(() => savePlan({ planned_on: day, event: event.trim(), item_ids: picked }))} />
       {plans.some((p) => p.planned_on === day) ? (

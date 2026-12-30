@@ -1,4 +1,5 @@
 import { BUCKET, supabase } from './supabase';
+import { cacheWardrobe, cachedWardrobe } from './offline';
 import { readPhoto } from './read-photo';
 import { outfitKey } from './outfit-key';
 import type { Clothing, ClothingDraft, ClothingView, Occasion } from './types';
@@ -49,9 +50,15 @@ export async function loadWardrobe(): Promise<ClothingView[]> {
     .select('*')
     .order('created_at', { ascending: false });
 
-  if (error) fail('Could not load your wardrobe', error);
+  let rows = (data ?? []) as Clothing[];
+  if (error) {
+    // Offline: show the copy saved on this device, without photos.
+    const saved = await cachedWardrobe();
+    if (!saved) fail('Could not load your wardrobe', error);
+    return saved!.map((row) => ({ ...row, imageUrl: null }));
+  }
+  await cacheWardrobe(rows);
 
-  const rows = (data ?? []) as Clothing[];
   const paths = rows.map((r) => r.image_path).filter((p): p is string => Boolean(p));
   if (paths.length === 0) return rows.map((row) => ({ ...row, imageUrl: null }));
 
