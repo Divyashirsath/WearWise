@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Button } from '../components/button';
@@ -15,12 +15,6 @@ import { type Theme } from '../../lib/theme';
 type Mode = 'signin' | 'signup';
 
 const serif = Platform.select({ web: 'Georgia, "Times New Roman", serif', ios: 'Georgia', default: 'serif' });
-/** Fabric swatches fanned like a stylist's mood board. */
-const SWATCHES = [
-  { color: '#A99B8B', name: 'Taupe', tilt: '-7deg' },
-  { color: '#E9E1D6', name: 'Beige', tilt: '2deg' },
-  { color: '#6F7568', name: 'Sage', tilt: '8deg' },
-];
 
 export default function LoginScreen() {
   const t = useAppTheme();
@@ -71,15 +65,13 @@ export default function LoginScreen() {
     <ScreenScroll>
       <View style={[styles.page, wide && styles.pageWide]}>
         <View style={wide ? [styles.cover, styles.coverWide] : styles.compact}>
+          <Image
+            source={require('../../assets/login-hero.png')}
+            style={[styles.hero, wide && styles.heroWide]}
+            resizeMode="cover"
+            accessibilityLabel="Illustration of a clothing rail"
+          />
           <Text style={styles.masthead}>WEARWISE</Text>
-          {wide ? <View style={styles.board} aria-hidden>
-            {SWATCHES.map((w) => (
-              <View key={w.name} style={[styles.swatch, { transform: [{ rotate: w.tilt }] }]}>
-                <View style={[styles.cloth, { backgroundColor: w.color }]} />
-                <Text style={styles.swatchName}>{w.name}</Text>
-              </View>
-            ))}
-          </View> : null}
           <Text style={[styles.headline, !wide && styles.headlineSmall]}>Dress smarter.{wide ? '\n' : ' '}<Text style={styles.italic}>Style better.</Text></Text>
           {wide ? <Text style={styles.sub}>Your own wardrobe, styled into outfits for the day ahead.</Text> : null}
         </View>
@@ -102,6 +94,7 @@ export default function LoginScreen() {
           <Field label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
           <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry autoComplete={isSignUp ? 'new-password' : 'current-password'} textContentType="password" />
           <Button label={isSignUp ? 'Create Account' : 'Sign In'} onPress={() => void submit()} disabled={busy} loading={busy} style={{ alignSelf: 'stretch' }} />
+          <View style={styles.links}>
           <Button
             label="Forgot password?"
             variant="ghost"
@@ -115,8 +108,9 @@ export default function LoginScreen() {
             }}
           />
           <Button label="Privacy" variant="ghost" onPress={() => router.push('/privacy' as never)} />
-          <Text style={styles.privacy}>Your wardrobe is private to your account.</Text>
-          <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ alignSelf: 'center', marginTop: 8 }} />
+          {wide ? <Text style={styles.privacy}>Your wardrobe is private to your account.</Text> : null}
+          <Button label="← Back" variant="ghost" onPress={() => router.back()} />
+          </View>
         </View>
       </View>
     </ScreenScroll>
@@ -126,7 +120,10 @@ export default function LoginScreen() {
 function makeStyles(t: Theme) {
   return StyleSheet.create({
     page: { paddingVertical: 8, gap: 16 },
-    compact: { alignItems: 'center', backgroundColor: t.surfaceAlt, borderTopLeftRadius: 60, borderTopRightRadius: 60, borderRadius: 8, padding: 14 },
+    hero: { width: '100%', height: 118, borderRadius: 8, borderTopLeftRadius: 70, borderTopRightRadius: 70, marginBottom: 8 },
+    heroWide: { height: 300, borderTopLeftRadius: 140, borderTopRightRadius: 140, marginTop: 16 },
+    links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+    compact: { alignItems: 'center', backgroundColor: t.surfaceAlt, borderRadius: 8, padding: 0, paddingBottom: 8 },
     headlineSmall: { fontSize: 18, lineHeight: 24, marginTop: 6 },
     pageWide: { flexDirection: 'row', alignItems: 'center', gap: 48 },
     cover: { backgroundColor: t.surfaceAlt, borderTopLeftRadius: 160, borderTopRightRadius: 160, borderRadius: 8, padding: 24, paddingTop: 48, alignItems: 'center' },
