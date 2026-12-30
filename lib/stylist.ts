@@ -31,7 +31,9 @@ export function generateOutfits(
   recentKeys: string[] = [],
   preferences: UserPreferences = {},
 ): StylistResult {
-  wardrobe = wardrobe.filter((c) => !c.in_wash);
+  const tempC = preferences?.weather?.tempC;
+  // Hot days leave the layers at home.
+  wardrobe = wardrobe.filter((c) => !c.in_wash && !(tempC !== undefined && tempC >= 26 && c.category === 'outerwear'));
   const has = (slot: Category) => wardrobe.some((c) => c.category === slot);
   const hasShoes = has('shoes');
   const hasSeparates = SEPARATES.every(has);
@@ -56,7 +58,9 @@ export function generateOutfits(
   // a clashing layer simply scores badly and loses, instead of being forced.
   const layer = rankCandidates(wardrobe, 'outerwear', occasion)[0];
   const extra = rankCandidates(wardrobe, 'accessory', occasion)[0];
-  const useLayer = Boolean(layer) && WANTS_OUTERWEAR.includes(occasion);
+  // Cool weather offers a layer for any occasion.
+  const cool = (preferences?.weather?.tempC ?? 99) <= 18;
+  const useLayer = Boolean(layer) && (cool || WANTS_OUTERWEAR.includes(occasion));
   const useExtra = Boolean(extra) && WANTS_ACCESSORY.includes(occasion);
 
   const combos: ClothingView[][] = [];
@@ -85,7 +89,7 @@ export function generateOutfits(
   }
 
   const scored = combos
-    .map((items) => ({ items, score: score(items, occasion, recent, preferences) }))
+    .map((items) => ({ items, score: score(items, occasion, recent, preferences) + bonus(items, preferences?.weather?.tempC) }))
     .sort((a, b) => b.score - a.score);
 
   const seen = new Set<string>();
@@ -696,4 +700,11 @@ function* combine<T>(...pools: T[][]): Generator<T[]> {
       yield [pick, ...tail];
     }
   }
+}
+
+/** Favourites rank higher, and cool days favour a layer. */
+function bonus(items: Clothing[], tempC?: number): number {
+  const favourites = items.filter((i) => i.favourite).length * 0.15;
+  const layered = tempC !== undefined && tempC <= 18 && items.some((i) => i.category === 'outerwear');
+  return favourites + (layered ? 1 : 0);
 }

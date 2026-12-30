@@ -19,7 +19,7 @@ import { type Theme } from '../../lib/theme';
 import { useAppTheme } from '../../lib/use-app-theme';
 import { CATEGORY_EMOJI, CATEGORY_LABELS } from '../../lib/types';
 import type { ClothingView } from '../../lib/wardrobe';
-import { loadWardrobe, removeClothing } from '../../lib/wardrobe';
+import { setFavourite, loadWardrobe, removeClothing } from '../../lib/wardrobe';
 
 export default function WardrobeScreen() {
   const t = useAppTheme();
@@ -158,6 +158,18 @@ export default function WardrobeScreen() {
                       accessibilityHint="Opens the editor"
                     >
                       <Text style={styles.editText}>✏️</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() =>
+                        void setFavourite(item.id, !item.favourite)
+                          .then(() => setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, favourite: !i.favourite } : i))))
+                          .catch((e) => showAlert('Not saved', e.message))
+                      }
+                      style={{ position: 'absolute', left: '50%', marginLeft: -17, bottom: 8, padding: 8, borderRadius: 18, backgroundColor: t.surface }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.favourite ? 'Unfavourite' : 'Favourite'} ${item.name}`}
+                    >
+                      <Text style={styles.editText}>{item.favourite ? '❤️' : '🤍'}</Text>
                     </Pressable>
                     <Pressable
                       onPress={() => void confirmDelete(item)}

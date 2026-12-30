@@ -31,6 +31,7 @@ export type Clothing = {
   occasions: Occasion[];
   image_path: string | null;
   in_wash?: boolean;
+  favourite?: boolean;
   created_at: string;
 };
 

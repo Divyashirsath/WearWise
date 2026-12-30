@@ -1,3 +1,5 @@
+import { Field } from '../components/field';
+import { fetchWeather, type Weather } from '../../lib/weather';
 import { whatsappLink } from '../../lib/share';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -16,6 +18,9 @@ import type { ClothingView } from '../../lib/wardrobe';
 import { loadWardrobe, logOutfit, recentOutfitKeys } from '../../lib/wardrobe';
 import { recordFeedback } from '../../lib/feedback';
 import { getPreferences, type UserPreferences } from '../../lib/preferences';
+
+/** Remembered while the app is open. */
+let lastCity = '';
 
 export default function OutfitScreen() {
   const params = useLocalSearchParams<{ occasion?: string }>();
@@ -37,6 +42,18 @@ export default function OutfitScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [city, setCity] = useState(lastCity);
+  const [weather, setWeather] = useState<Weather | null>(null);
+
+  async function useWeather() {
+    if (!city.trim()) return showAlert('Which city?', 'Type your city first.');
+    try {
+      setWeather(await fetchWeather(city));
+      lastCity = city;
+    } catch (e) {
+      showAlert('No weather', e instanceof Error ? e.message : 'Please try again.');
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -69,12 +86,13 @@ export default function OutfitScreen() {
     let active = true;
     void (async () => {
       // All ranked options, so "Try Another" has something to show.
-      setResult(generateOutfits(items, occasion, recent, preferences));
+      // Only live weather counts here; a temperature typed in Settings days ago would be stale.
+      setResult(generateOutfits(items, occasion, recent, { ...preferences, weather: weather ?? undefined }));
     })();
     return () => {
       active = false;
     };
-  }, [occasion, items, recent, preferences]);
+  }, [occasion, items, recent, preferences, weather]);
 
   const current: Outfit | undefined = result?.outfits[index];
   const total = result?.outfits.length ?? 0;
@@ -148,6 +166,8 @@ export default function OutfitScreen() {
     <ScreenScroll>
       <Text style={styles.kicker}>AI STYLIST ✨</Text>
       <Text style={styles.title}>Today's Outfit</Text>
+      <Field label={weather ? `${weather.place}: ${weather.tempC}°C, ${weather.condition}` : 'Your city'} value={city} onChangeText={setCity} placeholder="e.g. Pune" />
+      <Button label="Use today’s weather" variant="ghost" onPress={() => void useWeather()} />
       <Text style={styles.sub}>{OCCASION_LABELS[occasion]} · from {items.length} item{items.length === 1 ? '' : 's'}</Text>
 
       {error ? (

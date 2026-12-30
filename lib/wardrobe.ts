@@ -191,3 +191,8 @@ export async function setInWash(id: string, inWash: boolean): Promise<void> {
   const { error } = await supabase.from('clothes').update({ in_wash: inWash }).eq('id', id);
   if (error) fail('Could not update the laundry status', null);
 }
+
+export async function setFavourite(id: string, favourite: boolean): Promise<void> {
+  const { error } = await supabase.from('clothes').update({ favourite }).eq('id', id);
+  if (error) fail('Could not save the favourite', null);
+}
