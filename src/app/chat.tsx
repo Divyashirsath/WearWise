@@ -1,3 +1,4 @@
+import { goBack } from '../../lib/go-back';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -253,7 +254,7 @@ export default function ChatScreen() {
         />
       ) : null}
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 8 }} />
     </ScreenScroll>
   );
 }

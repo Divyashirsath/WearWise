@@ -1,5 +1,6 @@
+import { goBack } from '../../lib/go-back';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
@@ -17,6 +18,7 @@ const STYLE_VIBES = ['minimal', 'balanced', 'bold'] as const;
 type ChipOption = { value: string; label: string };
 
 export default function OnboardingScreen() {
+  const loadFailed = useRef(false);
   const t = useAppTheme();
   const { user } = useAuth();
   const [preferences, setPreferences] = useState<UserPreferences>({});
@@ -27,7 +29,8 @@ export default function OnboardingScreen() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const { preferences: loaded } = await getPreferences();
+      const { preferences: loaded, error } = await getPreferences();
+      if (error) loadFailed.current = true;
       if (!active) return;
       setPreferences(loaded);
       setStyleDNA(loaded.styleDNA ?? { favouriteColours: [], boldness: 'balanced', formality: 'casual', pace: 'normal' });
@@ -50,6 +53,7 @@ export default function OnboardingScreen() {
 
   const save = async () => {
     setBusy(true);
+    if (loadFailed.current) return showAlert('Not saved', 'Your saved preferences did not load. Reopen this screen and try again.');
     try {
       await savePreferences({
         ...preferences,
@@ -187,7 +191,7 @@ export default function OnboardingScreen() {
         <Button label="Start styling" onPress={() => void save()} disabled={busy} loading={busy} style={{ marginTop: 22 }} />
       </View>
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 16 }} />
     </ScreenScroll>
   );
 }

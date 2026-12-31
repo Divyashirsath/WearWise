@@ -1,4 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
+import { goBack } from '../../lib/go-back';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../components/button';
@@ -141,7 +142,7 @@ export default function InsightsScreen() {
         <Text key={i.id} style={line}>{i.name}</Text>
       ))}
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 16 }} />
     </ScreenScroll>
   );
 }

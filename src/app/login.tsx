@@ -1,3 +1,4 @@
+import { goBack } from '../../lib/go-back';
 import { useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import * as Linking from 'expo-linking';
@@ -109,7 +110,7 @@ export default function LoginScreen() {
           />
           <Button label="Privacy" variant="ghost" onPress={() => router.push('/privacy' as never)} />
           {wide ? <Text style={styles.privacy}>Your wardrobe is private to your account.</Text> : null}
-          <Button label="← Back" variant="ghost" onPress={() => router.back()} />
+          <Button label="← Back" variant="ghost" onPress={() => goBack()} />
           </View>
         </View>
       </View>

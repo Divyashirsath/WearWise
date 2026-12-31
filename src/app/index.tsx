@@ -82,6 +82,8 @@ export default function HomeScreen() {
         {[
           ['My closet', items ? `${items.length} pieces` : ' ', '/wardrobe'],
           ['Plan', 'Outfit calendar', '/calendar'],
+          ['Week planner', 'Outfits by occasion', '/planner'],
+          ['Stylist', 'Ask for advice', '/chat'],
           ['Pack', 'Trip checklist', '/packing'],
           ['Insights', 'What you wear', '/insights'],
           ['History', 'Past outfits', '/outfit-history'],

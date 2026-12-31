@@ -1,3 +1,4 @@
+import { goBack } from '../../lib/go-back';
 import { Field } from '../components/field';
 import { fetchWeather, type Weather } from '../../lib/weather';
 import { whatsappLink } from '../../lib/share';
@@ -253,7 +254,7 @@ export default function OutfitScreen() {
         </View>
       )}
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 8 }} />
     </ScreenScroll>
   );
 }

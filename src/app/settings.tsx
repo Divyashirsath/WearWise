@@ -1,6 +1,7 @@
+import { goBack } from '../../lib/go-back';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../components/button';
 import { Field } from '../components/field';
 import { ScreenScroll } from '../components/screen';
@@ -20,6 +21,7 @@ const STYLE_VIBES = ['minimal', 'balanced', 'bold'] as const;
 type ChipOption = { value: string; label: string };
 
 export default function SettingsScreen() {
+  const loadFailed = useRef(false);
   const { user } = useAuth();
   const [preferences, setPreferences] = useState<UserPreferences>({});
   const [styleDNA, setStyleDNA] = useState<StyleDNA>({ favouriteColours: [], boldness: 'balanced', formality: 'casual', pace: 'normal' });
@@ -30,7 +32,8 @@ export default function SettingsScreen() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const { preferences: loaded } = await getPreferences();
+      const { preferences: loaded, error } = await getPreferences();
+      if (error) loadFailed.current = true;
       if (!active) return;
       setPreferences(loaded);
     })();
@@ -57,6 +60,7 @@ export default function SettingsScreen() {
 
   const save = async () => {
     setBusy(true);
+    if (loadFailed.current) return showAlert('Not saved', 'Your saved preferences did not load. Reopen this screen and try again.');
     try {
       await savePreferences({
         displayName: preferences.displayName?.trim() || undefined,
@@ -270,7 +274,7 @@ export default function SettingsScreen() {
           ])
         }
       />
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 16 }} />
     </ScreenScroll>
   );
 }

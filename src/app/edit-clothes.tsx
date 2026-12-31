@@ -1,5 +1,6 @@
+import { goBack } from '../../lib/go-back';
 import * as ImagePicker from 'expo-image-picker';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, Image, View } from 'react-native';
 import { Button } from '../components/button';
@@ -87,7 +88,7 @@ export default function EditClothesScreen() {
     try {
       await updateClothing(item);
       showAlert('Saved', `${item.name} was updated.`);
-      router.back();
+      goBack();
     } catch (e) {
       showAlert('Could not save', e instanceof Error ? e.message : 'Please try again.');
     }
@@ -108,7 +109,7 @@ export default function EditClothesScreen() {
           <Text style={styles.title}>Edit Clothes ✏️</Text>
           <Text style={styles.subtitle}>That item could not be found.</Text>
         </View>
-        <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
+        <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 16 }} />
       </ScreenScroll>
     );
   }
@@ -237,7 +238,7 @@ export default function EditClothesScreen() {
         <Button label="Save changes" onPress={() => void save()} style={{ marginTop: 22 }} />
       </View>
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 16 }} />
     </ScreenScroll>
   );
 }

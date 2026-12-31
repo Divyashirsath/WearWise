@@ -1,5 +1,5 @@
+import { goBack } from '../../lib/go-back';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Image,
@@ -176,12 +176,12 @@ export default function AddClothesScreen() {
 
       if (photoProblem) {
         showAlert('Saved without the photo', `${photoProblem}\n\nThe item is in your wardrobe.`, [
-          { text: 'OK', onPress: () => router.back() },
+          { text: 'OK', onPress: () => goBack() },
         ]);
         return;
       }
 
-      router.back();
+      goBack();
     } catch (e) {
       // The row never landed, so the photo it would have pointed at is dead
       // weight in the bucket. Clear it before reporting the failure.
@@ -325,7 +325,7 @@ export default function AddClothesScreen() {
           style={{ marginTop: 26 }}
         />
 
-        <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />
+        <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 8 }} />
       </ScrollView>
     </Screen>
   );

@@ -1,3 +1,4 @@
+import { goBack } from '../../lib/go-back';
 import { Field } from '../components/field';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -210,7 +211,7 @@ export default function WardrobeScreen() {
         />
       ) : null}
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 8 }} />
     </ScreenScroll>
   );
 }

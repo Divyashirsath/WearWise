@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { goBack } from '../../lib/go-back';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/button';
@@ -151,7 +151,7 @@ export default function PlannerScreen() {
         </View>
       ) : null}
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 8 }} />
     </ScreenScroll>
   );
 }

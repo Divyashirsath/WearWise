@@ -1,3 +1,4 @@
+import { goBack } from '../../lib/go-back';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -98,7 +99,7 @@ export default function OutfitHistoryScreen() {
         })
       )}
 
-      <Button label="← Back" variant="ghost" onPress={() => router.back()} style={{ marginTop: 16 }} />
+      <Button label="← Back" variant="ghost" onPress={() => goBack()} style={{ marginTop: 16 }} />
     </ScreenScroll>
   );
 }
